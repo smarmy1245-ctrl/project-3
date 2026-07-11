@@ -1,0 +1,17 @@
+{
+  "name": "Smarmy Tiers",
+  "short_name": "Smarmy Tiers",
+  "description": "Smarmy Tiers — the LT/HT Minecraft tier ranking list.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a0d0f",
+  "theme_color": "#e11d2e",
+  "icons": [
+    {
+      "src": "/smarmy-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
