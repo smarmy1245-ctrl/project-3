@@ -37,6 +37,7 @@ export function OverallCard({
           <PlayerSkin
             username={player.username}
             skinUrl={player.skinUrl}
+            skinSource={player.skinSource}
             variant="body"
             size={44}
             rounded="rounded-md"

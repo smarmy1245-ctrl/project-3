@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { put } from "@vercel/blob"
 import { query } from "@/lib/db"
 import { isAdmin, signInAdmin, signOutAdmin } from "@/lib/admin"
 import { GAMEMODE_ICONS } from "@/lib/tiers"
@@ -138,6 +139,86 @@ export async function deleteGamemode(formData: FormData) {
   if (!slug) return
   await query(`DELETE FROM player_tiers WHERE gamemode = $1`, [slug])
   await query(`DELETE FROM gamemodes WHERE id = $1`, [id])
+  revalidatePath("/admin")
+  revalidatePath("/")
+}
+
+// ----- Title configuration -----
+
+const TITLE_COLORS = [
+  "text-amber-400",
+  "text-orange-400",
+  "text-rose-400",
+  "text-red-400",
+  "text-red-300",
+  "text-emerald-400",
+  "text-sky-400",
+  "text-muted-foreground",
+]
+
+export async function updateTitle(formData: FormData) {
+  await requireAdmin()
+  const id = Number(formData.get("id"))
+  const name = String(formData.get("name") ?? "").trim()
+  const min = Number(formData.get("min"))
+  let className = String(formData.get("className") ?? "").trim()
+  if (!id || !name || Number.isNaN(min)) return
+  if (!TITLE_COLORS.includes(className)) className = "text-red-300"
+  await query(`UPDATE titles SET name = $1, min_points = $2, class_name = $3 WHERE id = $4`, [
+    name,
+    min,
+    className,
+    id,
+  ])
+  revalidatePath("/admin")
+  revalidatePath("/")
+}
+
+export async function createTitle(formData: FormData) {
+  await requireAdmin()
+  const name = String(formData.get("name") ?? "").trim()
+  const min = Number(formData.get("min"))
+  let className = String(formData.get("className") ?? "").trim()
+  if (!name || Number.isNaN(min)) return
+  if (!TITLE_COLORS.includes(className)) className = "text-red-300"
+  await query(`INSERT INTO titles (name, min_points, class_name) VALUES ($1, $2, $3)`, [name, min, className])
+  revalidatePath("/admin")
+  revalidatePath("/")
+}
+
+export async function deleteTitle(formData: FormData) {
+  await requireAdmin()
+  const id = Number(formData.get("id"))
+  if (!id) return
+  await query(`DELETE FROM titles WHERE id = $1`, [id])
+  revalidatePath("/admin")
+  revalidatePath("/")
+}
+
+// ----- Player skin uploads -----
+
+export async function uploadPlayerSkin(formData: FormData) {
+  await requireAdmin()
+  const playerId = Number(formData.get("playerId"))
+  const file = formData.get("skin")
+  if (!playerId || !(file instanceof File) || file.size === 0) return
+
+  const ext = (file.name.split(".").pop() || "png").toLowerCase()
+  const blob = await put(`skins/${playerId}-${Date.now()}.${ext}`, file, {
+    access: "public",
+    addRandomSuffix: true,
+  })
+
+  await query(`UPDATE players SET skin_url = $1, skin_source = 'upload' WHERE id = $2`, [blob.url, playerId])
+  revalidatePath("/admin")
+  revalidatePath("/")
+}
+
+export async function removePlayerSkin(formData: FormData) {
+  await requireAdmin()
+  const playerId = Number(formData.get("playerId"))
+  if (!playerId) return
+  await query(`UPDATE players SET skin_url = NULL, skin_source = NULL WHERE id = $1`, [playerId])
   revalidatePath("/admin")
   revalidatePath("/")
 }

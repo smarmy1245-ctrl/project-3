@@ -6,16 +6,31 @@ import { cn } from "@/lib/utils"
 type Props = {
   username: string
   skinUrl?: string | null
+  skinSource?: string | null
   variant?: "head" | "body"
   size: number
   className?: string
   rounded?: string
 }
 
-// Renders a player's skin. Premium / username-based skins use mc-heads renders.
-// Custom-uploaded skins are raw Minecraft skin textures, so we pixel-crop the
-// 8x8 face region (at 8,8 in the 64x64 texture) and scale it up.
-export function PlayerSkin({ username, skinUrl, variant = "head", size, className, rounded }: Props) {
+// Renders a player's skin.
+// - Uploaded images (skinSource === "upload") are shown directly as the avatar.
+// - Raw Minecraft skin textures are pixel-cropped to the 8x8 face at (8,8) in the 64x64 texture.
+// - Otherwise we fall back to username-based mc-heads renders.
+export function PlayerSkin({ username, skinUrl, skinSource, variant = "head", size, className, rounded }: Props) {
+  if (skinUrl && skinSource === "upload") {
+    return (
+      <img
+        src={skinUrl || "/placeholder.svg"}
+        alt={`${username} skin`}
+        width={size}
+        height={size}
+        className={cn("shrink-0 object-cover object-center", rounded, className)}
+        style={{ width: size, height: size }}
+      />
+    )
+  }
+
   if (skinUrl) {
     const scale = size / 8
     return (

@@ -16,8 +16,8 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Smarmy Tiers',
-  description: 'Smarmy Tiers — the LT/HT Minecraft tier ranking list.',
+  title: "Smarmy's Tierlist",
+  description: "Smarmy's Tierlist — the LT/HT Minecraft tier ranking list.",
   generator: 'v0.app',
   manifest: '/manifest.json',
 }

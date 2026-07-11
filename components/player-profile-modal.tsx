@@ -91,6 +91,7 @@ export function PlayerProfileModal({
           <PlayerSkin
             username={player.username}
             skinUrl={player.skinUrl}
+            skinSource={player.skinSource}
             size={96}
             rounded="rounded-full"
             className="border-2 border-primary/60"
@@ -111,15 +112,17 @@ export function PlayerProfileModal({
             <p className="mt-2 text-sm font-semibold text-muted-foreground">{player.region}</p>
           )}
 
-          <a
-            href={nameMcUrl(player.username)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
-          >
-            NameMC
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          {player.skinSource !== "upload" && (
+            <a
+              href={nameMcUrl(player.username)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              NameMC
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
 
         {/* Position */}
