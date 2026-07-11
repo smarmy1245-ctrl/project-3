@@ -1,16 +1,34 @@
-import { LogOut, Plus, Trash2 } from "lucide-react"
-import type { Player } from "@/lib/data"
-import { GAMEMODE_ICON_OPTIONS, gamemodeIcon, type Gamemode, skinHead, tierLabel } from "@/lib/tiers"
+import { ImageUp, LogOut, Plus, Trash2 } from "lucide-react"
+import type { Player, TitleRow } from "@/lib/data"
+import { GAMEMODE_ICON_OPTIONS, gamemodeIcon, type Gamemode, tierLabel } from "@/lib/tiers"
+import { PlayerSkin } from "./player-skin"
+import { cn } from "@/lib/utils"
 import {
   createGamemode,
   createPlayer,
+  createTitle,
   deleteGamemode,
   deletePlayer,
+  deleteTitle,
   logoutAction,
+  removePlayerSkin,
   removeTier,
   setTier,
   updateGamemodeIcon,
+  updateTitle,
+  uploadPlayerSkin,
 } from "@/app/actions/admin"
+
+const TITLE_COLOR_OPTIONS = [
+  "text-amber-400",
+  "text-orange-400",
+  "text-rose-400",
+  "text-red-400",
+  "text-red-300",
+  "text-emerald-400",
+  "text-sky-400",
+  "text-muted-foreground",
+]
 
 function TierEditor({ player, gamemodes }: { player: Player; gamemodes: Gamemode[] }) {
   return (
@@ -160,11 +178,174 @@ function GamemodeManager({ gamemodes }: { gamemodes: Gamemode[] }) {
   )
 }
 
-export function AdminPanel({ players, gamemodes }: { players: Player[]; gamemodes: Gamemode[] }) {
+function TitleManager({ titles }: { titles: TitleRow[] }) {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
+    <section className="mb-6 rounded-xl border border-border bg-card p-4">
+      <h2 className="mb-1 text-sm font-bold uppercase tracking-wide text-muted-foreground">Titles</h2>
+      <p className="mb-3 text-xs text-muted-foreground">
+        Rename ranks (e.g. Grandmaster) and set the point threshold + color for each.
+      </p>
+
+      <ul className="mb-3 flex flex-col gap-2">
+        {titles.map((t) => (
+          <li key={t.id} className="rounded-lg border border-border bg-background p-3">
+            <form action={updateTitle} className="flex flex-wrap items-end gap-2">
+              <input type="hidden" name="id" value={t.id} />
+              <label className="flex flex-1 flex-col gap-1">
+                <span className="text-xs font-semibold text-muted-foreground">Title</span>
+                <input
+                  name="name"
+                  defaultValue={t.name}
+                  required
+                  className={cn(
+                    "min-h-10 w-full rounded-md border border-border bg-card px-2 text-base font-bold outline-none focus:border-primary",
+                    t.className,
+                  )}
+                />
+              </label>
+              <label className="flex w-24 flex-col gap-1">
+                <span className="text-xs font-semibold text-muted-foreground">Min pts</span>
+                <input
+                  name="min"
+                  type="number"
+                  defaultValue={t.min}
+                  required
+                  className="min-h-10 w-full rounded-md border border-border bg-card px-2 text-base text-foreground outline-none focus:border-primary"
+                />
+              </label>
+              <label className="flex w-36 flex-col gap-1">
+                <span className="text-xs font-semibold text-muted-foreground">Color</span>
+                <select
+                  name="className"
+                  defaultValue={t.className}
+                  className="min-h-10 w-full cursor-pointer rounded-md border border-border bg-card px-2 text-sm text-foreground"
+                  aria-label={`${t.name} color`}
+                >
+                  {TITLE_COLOR_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt.replace("text-", "")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="submit"
+                className="min-h-10 cursor-pointer rounded-md bg-primary px-3 text-sm font-bold text-primary-foreground"
+              >
+                Save
+              </button>
+            </form>
+            <form action={deleteTitle} className="mt-2">
+              <input type="hidden" name="id" value={t.id} />
+              <button
+                type="submit"
+                className="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-primary"
+              >
+                Delete title
+              </button>
+            </form>
+          </li>
+        ))}
+        {titles.length === 0 && <li className="text-sm text-muted-foreground">No titles yet.</li>}
+      </ul>
+
+      <form action={createTitle} className="flex flex-wrap items-end gap-2 border-t border-border pt-3">
+        <label className="flex flex-1 flex-col gap-1">
+          <span className="text-xs font-semibold text-muted-foreground">New title</span>
+          <input
+            name="name"
+            placeholder="e.g. SMARMY'S LEGEND"
+            required
+            className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-foreground outline-none focus:border-primary"
+          />
+        </label>
+        <label className="flex w-24 flex-col gap-1">
+          <span className="text-xs font-semibold text-muted-foreground">Min pts</span>
+          <input
+            name="min"
+            type="number"
+            defaultValue={0}
+            required
+            className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-foreground outline-none focus:border-primary"
+          />
+        </label>
+        <label className="flex w-36 flex-col gap-1">
+          <span className="text-xs font-semibold text-muted-foreground">Color</span>
+          <select
+            name="className"
+            defaultValue="text-red-300"
+            className="min-h-11 w-full cursor-pointer rounded-lg border border-border bg-background px-3 text-base text-foreground"
+            aria-label="New title color"
+          >
+            {TITLE_COLOR_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt.replace("text-", "")}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="submit"
+          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 font-bold text-primary-foreground"
+        >
+          <Plus className="h-4 w-4" />
+          Add
+        </button>
+      </form>
+    </section>
+  )
+}
+
+function SkinManager({ player }: { player: Player }) {
+  const hasUpload = player.skinSource === "upload" && !!player.skinUrl
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+      <span className="text-sm font-semibold text-foreground">Skin image</span>
+      <form action={uploadPlayerSkin} className="flex flex-wrap items-center gap-2">
+        <input type="hidden" name="playerId" value={player.id} />
+        <input
+          type="file"
+          name="skin"
+          accept="image/*"
+          required
+          className="max-w-[200px] cursor-pointer text-xs text-muted-foreground file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-secondary file:px-2 file:py-1 file:text-xs file:font-bold file:text-foreground"
+        />
+        <button
+          type="submit"
+          className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-bold text-primary-foreground"
+        >
+          <ImageUp className="h-4 w-4" />
+          {hasUpload ? "Replace" : "Import"}
+        </button>
+      </form>
+      {hasUpload && (
+        <form action={removePlayerSkin}>
+          <input type="hidden" name="playerId" value={player.id} />
+          <button
+            type="submit"
+            className="flex min-h-9 cursor-pointer items-center rounded-md border border-border px-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+          >
+            Remove image
+          </button>
+        </form>
+      )}
+    </div>
+  )
+}
+
+export function AdminPanel({
+  players,
+  gamemodes,
+  titles,
+}: {
+  players: Player[]
+  gamemodes: Gamemode[]
+  titles: TitleRow[]
+}) {
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-6 lg:max-w-4xl lg:px-8 lg:py-8">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold font-display text-foreground">Smarmy Admin</h1>
+        <h1 className="text-2xl font-bold font-display text-foreground">Smarmy&apos;s Admin</h1>
         <form action={logoutAction}>
           <button
             type="submit"
@@ -177,6 +358,8 @@ export function AdminPanel({ players, gamemodes }: { players: Player[]; gamemode
       </div>
 
       <GamemodeManager gamemodes={gamemodes} />
+
+      <TitleManager titles={titles} />
 
       <form action={createPlayer} className="mb-6 rounded-xl border border-border bg-card p-4">
         <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">Add player</h2>
@@ -206,13 +389,13 @@ export function AdminPanel({ players, gamemodes }: { players: Player[]; gamemode
         {players.map((player) => (
           <li key={player.id} className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-3">
-              <img
-                src={skinHead(player.username) || "/placeholder.svg"}
-                alt={`${player.username} skin`}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-md border border-border"
-                crossOrigin="anonymous"
+              <PlayerSkin
+                username={player.username}
+                skinUrl={player.skinUrl}
+                skinSource={player.skinSource}
+                size={40}
+                rounded="rounded-md"
+                className="border border-border"
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold font-display text-foreground">{player.username}</p>
@@ -231,6 +414,8 @@ export function AdminPanel({ players, gamemodes }: { players: Player[]; gamemode
                 </button>
               </form>
             </div>
+
+            <SkinManager player={player} />
 
             <TierEditor player={player} gamemodes={gamemodes} />
           </li>

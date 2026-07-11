@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
+import Link from "next/link"
 import { Lock } from "lucide-react"
 import { loginAction } from "@/app/actions/admin"
 
@@ -41,6 +42,13 @@ export function AdminLogin() {
         >
           {pending ? "Checking..." : "Unlock"}
         </button>
+
+        <Link
+          href="/"
+          className="mt-2 flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-background px-4 font-bold text-muted-foreground transition-colors hover:text-foreground"
+        >
+          Cancel
+        </Link>
       </form>
     </div>
   )

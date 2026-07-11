@@ -16,7 +16,7 @@ export function SiteHeader({ titles }: { titles: TitleRow[] }) {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3 lg:max-w-6xl lg:px-8">
           <img src="/smarmy-logo.png" alt="Smarmy Tiers" className="h-16 w-auto sm:h-20" />
 
           <div className="flex items-center gap-2">

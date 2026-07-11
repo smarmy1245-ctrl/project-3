@@ -64,6 +64,7 @@ export function TierBoard({
                       <PlayerSkin
                         username={e.player.username}
                         skinUrl={e.player.skinUrl}
+                        skinSource={e.player.skinSource}
                         size={24}
                         rounded="rounded"
                         className="border border-border"

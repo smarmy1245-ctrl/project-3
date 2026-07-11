@@ -102,7 +102,7 @@ export function Leaderboard({
         all.length === 0 ? (
           <EmptyState />
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {all.map((p, i) => (
               <OverallCard
                 key={p.id}
@@ -167,6 +167,7 @@ export function Leaderboard({
                         <PlayerSkin
                           username={p.username}
                           skinUrl={p.skinUrl}
+                          skinSource={p.skinSource}
                           size={36}
                           rounded="rounded-md"
                           className="border border-border"
