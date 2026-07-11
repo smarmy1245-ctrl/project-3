@@ -297,33 +297,49 @@ function TitleManager({ titles }: { titles: TitleRow[] }) {
 }
 
 function SkinManager({ player }: { player: Player }) {
-  const hasUpload = player.skinSource === "upload" && !!player.skinUrl
+  const hasCustom = (player.skinSource === "upload" || player.skinSource === "skin") && !!player.skinUrl
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-      <span className="text-sm font-semibold text-foreground">Skin image</span>
+    <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold text-foreground">Skin image</span>
+        {hasCustom && (
+          <span className="rounded border border-border bg-secondary px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+            {player.skinSource === "skin" ? "Minecraft skin" : "Photo"}
+          </span>
+        )}
+      </div>
       <form action={uploadPlayerSkin} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="playerId" value={player.id} />
         <input
           type="file"
           name="skin"
-          accept="image/*"
+          accept="image/png,image/*"
           required
           className="max-w-[200px] cursor-pointer text-xs text-muted-foreground file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-secondary file:px-2 file:py-1 file:text-xs file:font-bold file:text-foreground"
         />
+        <select
+          name="kind"
+          defaultValue={player.skinSource === "skin" ? "skin" : "upload"}
+          aria-label={`${player.username} skin type`}
+          className="min-h-9 cursor-pointer rounded-md border border-border bg-background px-2 text-sm text-foreground"
+        >
+          <option value="skin">Minecraft skin (.png)</option>
+          <option value="upload">Photo</option>
+        </select>
         <button
           type="submit"
           className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-bold text-primary-foreground"
         >
           <ImageUp className="h-4 w-4" />
-          {hasUpload ? "Replace" : "Import"}
+          {hasCustom ? "Replace" : "Import"}
         </button>
       </form>
-      {hasUpload && (
+      {hasCustom && (
         <form action={removePlayerSkin}>
           <input type="hidden" name="playerId" value={player.id} />
           <button
             type="submit"
-            className="flex min-h-9 cursor-pointer items-center rounded-md border border-border px-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+            className="flex min-h-9 w-fit cursor-pointer items-center rounded-md border border-border px-2 text-xs font-semibold text-muted-foreground hover:text-primary"
           >
             Remove image
           </button>
@@ -343,7 +359,7 @@ export function AdminPanel({
   titles: TitleRow[]
 }) {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6 lg:max-w-4xl lg:px-8 lg:py-8">
+    <main className="mx-auto max-w-2xl px-4 py-6 lg:max-w-6xl lg:px-8 lg:py-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold font-display text-foreground">Smarmy&apos;s Admin</h1>
         <form action={logoutAction}>

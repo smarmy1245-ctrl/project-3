@@ -22,7 +22,7 @@ export default async function HomePage() {
   return (
     <main className="min-h-dvh">
       <SiteHeader titles={titles} />
-      <div className="mx-auto max-w-2xl px-4 py-6 lg:max-w-6xl lg:px-8 lg:py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 lg:max-w-7xl lg:px-8 lg:py-8">
         <Leaderboard
           gamemodes={gamemodes}
           all={all}

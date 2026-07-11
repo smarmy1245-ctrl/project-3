@@ -112,7 +112,7 @@ export function PlayerProfileModal({
             <p className="mt-2 text-sm font-semibold text-muted-foreground">{player.region}</p>
           )}
 
-          {player.skinSource !== "upload" && (
+          {player.skinSource !== "upload" && player.skinSource !== "skin" && (
             <a
               href={nameMcUrl(player.username)}
               target="_blank"

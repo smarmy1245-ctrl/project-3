@@ -33,11 +33,11 @@ export function TierBoard({
   }
 
   return (
-    <div className="flex gap-3 overflow-x-auto pb-2">
+    <div className="flex gap-3 overflow-x-auto pb-2 lg:overflow-x-visible">
       {COLUMNS.map((tier) => {
         const entries = buckets.get(tier) ?? []
         return (
-          <div key={tier} className="flex w-48 shrink-0 flex-col">
+          <div key={tier} className="flex w-48 shrink-0 flex-col lg:w-auto lg:flex-1">
             <div
               className={cn(
                 "flex items-center justify-center gap-2 rounded-t-xl border px-3 py-3 text-center",

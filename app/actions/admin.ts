@@ -203,13 +203,17 @@ export async function uploadPlayerSkin(formData: FormData) {
   const file = formData.get("skin")
   if (!playerId || !(file instanceof File) || file.size === 0) return
 
+  // "skin" = a raw Minecraft skin texture PNG (face gets pixel-cropped),
+  // "upload" = a regular photo shown directly as the avatar.
+  const kind = String(formData.get("kind") ?? "upload") === "skin" ? "skin" : "upload"
+
   const ext = (file.name.split(".").pop() || "png").toLowerCase()
   const blob = await put(`skins/${playerId}-${Date.now()}.${ext}`, file, {
     access: "public",
     addRandomSuffix: true,
   })
 
-  await query(`UPDATE players SET skin_url = $1, skin_source = 'upload' WHERE id = $2`, [blob.url, playerId])
+  await query(`UPDATE players SET skin_url = $1, skin_source = $2 WHERE id = $3`, [blob.url, kind, playerId])
   revalidatePath("/admin")
   revalidatePath("/")
 }
