@@ -14,8 +14,9 @@ type Props = {
 }
 
 // Renders a player's skin.
-// - Uploaded images (skinSource === "upload") are shown directly as the avatar.
-// - Raw Minecraft skin textures are pixel-cropped to the 8x8 face at (8,8) in the 64x64 texture.
+// - Photo uploads (skinSource === "upload") are shown directly as the avatar.
+// - Imported Minecraft skin PNG textures (skinSource === "skin") and any other raw
+//   texture URL are pixel-cropped to the 8x8 face at (8,8) in the 64x64 texture.
 // - Otherwise we fall back to username-based mc-heads renders.
 export function PlayerSkin({ username, skinUrl, skinSource, variant = "head", size, className, rounded }: Props) {
   if (skinUrl && skinSource === "upload") {

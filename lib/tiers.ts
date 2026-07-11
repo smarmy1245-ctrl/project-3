@@ -16,6 +16,8 @@ import {
   Hammer,
   Pickaxe,
   Wand2,
+  FlaskRound,
+  FlaskConical,
   type LucideIcon,
 } from "lucide-react"
 
@@ -46,6 +48,8 @@ export const GAMEMODE_ICONS: Record<string, LucideIcon> = {
   crown: Crown,
   target: Target,
   wand: Wand2,
+  potion: FlaskRound,
+  brew: FlaskConical,
 }
 
 export const GAMEMODE_ICON_OPTIONS = Object.keys(GAMEMODE_ICONS)
